@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.env.local
+serviceAccountKey.json
+*firebase-adminsdk*.json
+functions/lib/
+erp-admin/dist/
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.DS_Store
+Thumbs.db

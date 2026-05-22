@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: check if request user has a given role
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function isAdmin() { return userRole() == 'admin'; }
+    function isFaculty() { return userRole() == 'faculty'; }
+    function isAdminOrFaculty() { return isAdmin() || isFaculty(); }
+    function isAuthenticated() { return request.auth != null; }
+
+    // users collection
+    match /users/{uid} {
+      // Any authenticated user can read
+      allow read: if isAuthenticated();
+      // Admin can write any user doc; a user can update only their own doc
+      allow write: if isAuthenticated() && isAdmin();
+      allow update: if isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // timetable collection
+    match /timetable/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isAdmin();
+    }
+
+    // notices collection
+    match /notices/{noticeId} {
+      // Public read (even unauthenticated) for chatbot integration
+      allow read: if true;
+      allow create: if isAuthenticated() && isAdminOrFaculty();
+      allow update: if isAuthenticated() && isAdminOrFaculty();
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+
+    // events collection
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isAdmin();
+    }
+
+    // faqs collection
+    match /faqs/{faqId} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isAdmin();
+    }
+  }
+}

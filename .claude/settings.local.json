@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(firebase --version)",
+      "Bash(firebase use *)",
+      "Bash(firebase deploy *)",
+      "Bash(node seed.js)"
+    ]
+  }
+}
